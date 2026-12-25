@@ -322,7 +322,7 @@ code {
 }
 
 .hero {
-  padding: 30px clamp(28px, 6vw, 88px) 48px;
+  padding: 24px clamp(28px, 6vw, 88px) 32px;
   background: var(--surface);
   border-bottom: 1px solid var(--line);
 }
@@ -346,7 +346,7 @@ code {
 
 .hero-content {
   max-width: 840px;
-  margin: 38px auto 0;
+  margin: 24px auto 0;
 }
 
 .eyebrow {
@@ -379,7 +379,7 @@ h1 {
 
 .hero-intro {
   max-width: 650px;
-  margin: 20px 0 0;
+  margin: 14px 0 0;
   color: var(--muted);
   font-size: 1.05rem;
   line-height: 1.65;
@@ -824,14 +824,6 @@ h1 {
   color: #eeeeee;
 }
 
-.closing-mark {
-  margin: 0 !important;
-  color: var(--orange);
-  font-family: var(--font-ui);
-  font-size: 1.45rem;
-  font-weight: 700;
-}
-
 .site-footer {
   display: flex;
   justify-content: space-between;
@@ -992,7 +984,7 @@ h1 {
   }
 
   .hero {
-    padding: 23px 20px 38px;
+    padding: 18px 20px 28px;
   }
 
   .hero-meta {
@@ -1000,7 +992,7 @@ h1 {
   }
 
   .hero-content {
-    margin-top: 30px;
+    margin-top: 20px;
   }
 
   h1 {
