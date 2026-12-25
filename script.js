@@ -25,6 +25,14 @@
     themeIcon.setAttribute("href", "assets/icons/lucide.svg#moon");
   }
 
+  function saveTheme(theme) {
+    try {
+      window.localStorage.setItem(storageKey, theme);
+    } catch (storageError) {
+      return;
+    }
+  }
+
   toggle.addEventListener("click", function () {
     var nextTheme = "dark";
     if (root.dataset.theme === "dark") {
@@ -32,7 +40,7 @@
     }
 
     root.dataset.theme = nextTheme;
-    window.localStorage.setItem(storageKey, nextTheme);
+    saveTheme(nextTheme);
     updateToggle();
   });
 
@@ -46,12 +54,17 @@
   var backdrop = document.querySelector("[data-mobile-backdrop]");
   var menuIcon = document.querySelector("[data-menu-icon] use");
   var navigationLinks;
+  var previousFocus = null;
 
   if (!menuButton || !menuLabel || !sidebar || !backdrop || !menuIcon) {
     return;
   }
 
   navigationLinks = sidebar.querySelectorAll("a");
+
+  function getFocusableElements() {
+    return sidebar.querySelectorAll("a[href], button:not([disabled]), [tabindex]:not([tabindex=\"-1\"])");
+  }
 
   function setMenuState(isOpen) {
     menuButton.setAttribute("aria-expanded", String(isOpen));
@@ -62,6 +75,9 @@
       sidebar.classList.add("is-open");
       backdrop.classList.add("is-visible");
       document.body.classList.add("menu-open");
+      if (navigationLinks.length) {
+        navigationLinks[0].focus();
+      }
       return;
     }
 
@@ -71,10 +87,17 @@
     sidebar.classList.remove("is-open");
     backdrop.classList.remove("is-visible");
     document.body.classList.remove("menu-open");
+    if (previousFocus && typeof previousFocus.focus === "function") {
+      previousFocus.focus();
+    }
+    previousFocus = null;
   }
 
   menuButton.addEventListener("click", function () {
     var isOpen = menuButton.getAttribute("aria-expanded") === "true";
+    if (!isOpen) {
+      previousFocus = document.activeElement;
+    }
     setMenuState(!isOpen);
   });
 
@@ -91,12 +114,38 @@
   document.addEventListener("keydown", function (event) {
     if (event.key === "Escape") {
       setMenuState(false);
+      return;
+    }
+
+    if (event.key !== "Tab" || !sidebar.classList.contains("is-open")) {
+      return;
+    }
+
+    var focusableElements = getFocusableElements();
+    var firstElement = focusableElements[0];
+    var lastElement = focusableElements[focusableElements.length - 1];
+
+    if (!firstElement || !lastElement) {
+      event.preventDefault();
+      return;
+    }
+
+    if (event.shiftKey && document.activeElement === firstElement) {
+      event.preventDefault();
+      lastElement.focus();
+      return;
+    }
+
+    if (!event.shiftKey && document.activeElement === lastElement) {
+      event.preventDefault();
+      firstElement.focus();
     }
   });
 })();
 
 (function () {
   var blocks = document.querySelectorAll(".command-block, .code-block");
+  var status = document.querySelector("[data-copy-status]");
 
   function createIcon(symbol) {
     var icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -128,27 +177,35 @@
       var textarea = document.createElement("textarea");
       var copied;
 
-      textarea.value = text;
-      textarea.setAttribute("readonly", "");
-      textarea.style.position = "fixed";
-      textarea.style.opacity = "0";
-      document.body.appendChild(textarea);
-      textarea.select();
-      copied = document.execCommand("copy");
-      document.body.removeChild(textarea);
+      try {
+        textarea.value = text;
+        textarea.setAttribute("readonly", "");
+        textarea.style.position = "fixed";
+        textarea.style.opacity = "0";
+        document.body.appendChild(textarea);
+        textarea.select();
+        copied = document.execCommand("copy");
+        if (copied) {
+          resolve();
+          return;
+        }
 
-      if (copied) {
-        resolve();
-        return;
+        reject(new Error("Copy command failed."));
+      } catch (copyError) {
+        reject(copyError);
+      } finally {
+        if (textarea.parentNode) {
+          textarea.parentNode.removeChild(textarea);
+        }
       }
-
-      reject(new Error("Copy command failed."));
     });
   }
 
   function copyText(text) {
     if (navigator.clipboard && window.isSecureContext) {
-      return navigator.clipboard.writeText(text);
+      return navigator.clipboard.writeText(text).catch(function () {
+        return copyWithFallback(text);
+      });
     }
 
     return copyWithFallback(text);
@@ -173,13 +230,75 @@
       copyText(code.textContent)
         .then(function () {
           setButtonState(button, true);
+          if (status) {
+            status.textContent = "Code copied.";
+          }
           window.setTimeout(function () {
             setButtonState(button, false);
           }, 1600);
         })
         .catch(function () {
           button.setAttribute("aria-label", "Copy failed");
+          if (status) {
+            status.textContent = "Copy failed. Select the code manually.";
+          }
         });
     });
+  });
+})();
+
+(function () {
+  var links = document.querySelectorAll(".contents-list a");
+  var sections = [];
+
+  function setActiveSection(sectionId) {
+    links.forEach(function (link) {
+      var isActive = link.getAttribute("href") === "#" + sectionId;
+      link.classList.toggle("is-active", isActive);
+      if (isActive) {
+        link.setAttribute("aria-current", "location");
+        return;
+      }
+      link.removeAttribute("aria-current");
+    });
+  }
+
+  links.forEach(function (link) {
+    var sectionId = link.getAttribute("href");
+    var section;
+
+    if (!sectionId || sectionId.charAt(0) !== "#") {
+      return;
+    }
+
+    section = document.querySelector(sectionId);
+    if (section) {
+      sections.push(section);
+    }
+  });
+
+  if (!sections.length) {
+    return;
+  }
+
+  setActiveSection(sections[0].id);
+
+  if (!("IntersectionObserver" in window)) {
+    return;
+  }
+
+  var observer = new IntersectionObserver(function (entries) {
+    entries.forEach(function (entry) {
+      if (entry.isIntersecting) {
+        setActiveSection(entry.target.id);
+      }
+    });
+  }, {
+    rootMargin: "-18% 0px -70% 0px",
+    threshold: 0
+  });
+
+  sections.forEach(function (section) {
+    observer.observe(section);
   });
 })();

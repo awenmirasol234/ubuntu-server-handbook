@@ -234,10 +234,15 @@ code {
 }
 
 .contents-list a:hover,
-.contents-list a:focus-visible {
+.contents-list a:focus-visible,
+.contents-list a.is-active {
   color: var(--orange-dark);
   background: var(--soft-orange);
   border-left-color: var(--orange);
+}
+
+.contents-list a.is-active {
+  font-weight: 600;
 }
 
 .sidebar-bottom {
@@ -536,7 +541,7 @@ h1 {
 
 .chapter-body .lead {
   margin-bottom: 22px;
-  color: #4d4d4d;
+  color: var(--muted);
   font-size: 1.04rem;
   line-height: 1.7;
 }

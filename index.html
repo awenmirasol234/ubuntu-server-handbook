@@ -7,7 +7,12 @@
   <title>CebuTech Ginatilan · Ubuntu Server Administration</title>
   <script>
     (function () {
-      var savedTheme = window.localStorage.getItem("ctu-handbook-theme");
+      var savedTheme = null;
+      try {
+        savedTheme = window.localStorage.getItem("ctu-handbook-theme");
+      } catch (storageError) {
+        savedTheme = null;
+      }
       if (savedTheme === "dark" || savedTheme === "light") {
         document.documentElement.dataset.theme = savedTheme;
         return;
@@ -21,6 +26,7 @@
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to handbook</a>
+  <div class="sr-only" data-copy-status aria-live="polite"></div>
 
   <div class="site-shell">
       <header class="mobile-header">
