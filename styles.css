@@ -603,7 +603,7 @@ h1 {
   position: relative;
   overflow-x: auto;
   margin: 15px 0 19px;
-  padding: 27px 19px 16px;
+  padding: 36px 19px 26px;
   color: var(--charcoal);
   background: var(--soft-grey);
   border: 1px solid var(--line);
@@ -623,14 +623,7 @@ h1 {
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-}
-
-.command-block::before {
-  content: attr(data-language) " · command";
-}
-
-.code-block::before {
-  content: attr(data-language) " · code";
+  content: attr(data-language);
 }
 
 .command-block code,
@@ -871,6 +864,12 @@ h1 {
 .icon-small {
   width: 14px;
   height: 14px;
+}
+
+@media (min-width: 1200px) {
+  .site-shell {
+    grid-template-columns: 300px minmax(0, 1fr);
+  }
 }
 
 @media (max-width: 900px) {
