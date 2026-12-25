@@ -17,446 +17,314 @@
 
 ## 1. Purpose and Scope
 
-This handbook documents the administration, maintenance, security, and deployment procedures for the CTU Ginatilan Intranet, hosted on a private Ubuntu Server.
+This handbook defines the administration, security, deployment, maintenance, backup, and troubleshooting rules for the CTU Ginatilan Intranet Ubuntu Server.
 
-It serves as a centralized technical reference for administrators responsible for managing the server, applications, services, and supporting infrastructure.
+It covers:
 
-The handbook covers:
-
-- Ubuntu Server administration
-- Network configuration and security
-- User and access management
-- Docker container infrastructure
-- Nginx reverse proxy configuration
-- Database management
-- Application deployment and maintenance
-- Backup and recovery
-- Monitoring and troubleshooting
+- Ubuntu Server and network administration
+- Linux users, access, and security
+- Docker and Docker Compose
+- Nginx reverse proxy
+- Database and application management
+- Backup, recovery, monitoring, and troubleshooting
 
 ## 2. Server Access
-
-This section explains how administrators connect to the Ubuntu Server and access its command-line environment.
 
 ### 2.1 Prerequisites
 
 Before connecting:
 
-- Ensure the Ubuntu Server is powered on and accessible.
-- Connect your computer to the same network as the server.
-- Ensure the server responds to network connectivity checks.
-- Have an authorized server username and password.
+- Confirm that the server is powered on.
+- Connect to the same network as the server.
+- Have an authorized Linux username and password.
 
 ### 2.2 Connect to the Ubuntu Server
 
-1. Open Windows PowerShell.
-2. Check network connectivity:
+Open Windows PowerShell and run:
 
-   ```powershell
-   ping 192.168.3.32
-   ```
+```powershell
+ping 192.168.3.32
+ssh username@192.168.3.32
+```
 
-3. Connect through SSH using your assigned server account:
-
-   ```powershell
-   ssh username@192.168.3.32
-   ```
-
-4. Enter your account password when prompted.
-5. Once authenticated, you can execute commands on the Ubuntu Server.
-
-Replace `username` with your assigned Linux username.
+Enter the password when prompted. Replace `username` with your assigned Linux username.
 
 ## 3. Infrastructure and Deployment Standards
 
-All applications and services must follow the established infrastructure and deployment standards to maintain a consistent, secure, and manageable server environment.
+Follow these rules for every application and service.
 
 ### 3.1 Dedicated User Accounts
 
-Every new application or service must have its own dedicated Linux user account.
-
-This provides:
-
-- Separation between applications and services.
-- Organized ownership of application files.
-- Controlled access to application directories.
-- Easier maintenance and troubleshooting.
-
-Each dedicated application account must have Docker group access when required for container management.
-
-Example:
+Give every application or service its own Linux user. Grant Docker group access only when needed:
 
 ```bash
 sudo adduser appname
 sudo usermod -aG docker appname
 ```
 
-Replace `appname` with the application's assigned username.
+Replace `appname` with the assigned application username.
 
 ### 3.2 Docker-Only Deployment Policy
 
-**Docker containerization is the required and standard deployment approach for all applications and services hosted on the server.**
+**All applications, databases, and supporting services must run in Docker containers managed by Docker Compose.**
 
-Native, bare-metal, and direct host deployments are prohibited, except for approved infrastructure components required to support the Docker platform.
+Do not deploy applications directly on the Ubuntu host. Bare-metal deployments are prohibited unless they are approved infrastructure components required by the Docker platform.
 
-Containerization provides:
-
-- Application isolation.
-- Consistent deployment environments.
-- Simplified application management.
-- Easier maintenance and updates.
-- Controlled service communication.
-
-Applications should use Docker Compose to manage their containers and related services.
-
-Applications and services must not be installed or deployed directly on the Ubuntu Server. All applications, databases, and supporting services must run in Docker containers managed through Docker Compose.
-
-The Ubuntu Server host may only run approved infrastructure and administration components required to support the container platform.
+The host may run only approved infrastructure and administration components.
 
 ### 3.3 Container Structure
 
-For full-stack applications, run each independent service in its own container. A typical structure may include:
-
-- Frontend container
-- Backend or API container
-- Database container
-- Worker, queue, or other supporting-service containers when required
-
-Services must communicate through dedicated Docker networks and service names. Keep database containers private and do not expose them to the host unless there is an approved operational requirement.
-
-For a simple single-service application, use one container. Use a multi-stage Docker build and a lightweight, maintained base image. The final image should contain only the runtime dependencies required to run the application.
+- Run each independent full-stack service in its own container.
+- Use separate containers for the frontend, API, database, worker, and other required services.
+- Use a multi-stage Docker build and a maintained, lightweight base image.
+- Keep only runtime dependencies in the final image.
+- Keep database containers private.
 
 ### 3.4 Port Allocation and Reverse Proxy
 
-Each application should use only one exposed host port whenever possible to minimize exposed ports and simplify port management.
+- Use one exposed host port per application whenever possible.
+- Request a port from the server administrator before deployment.
+- The administrator must audit current port usage and approve the allocation.
+- Use Nginx for incoming traffic and internal container ports for service communication.
+- Use Docker service names for internal communication.
+- Do not expose additional host ports without approval.
 
-For full-stack applications or applications containing multiple services:
-
-- Use Nginx reverse proxy to route incoming requests to the appropriate services.
-- Use internal container ports for communication between services.
-- Connect related services through dedicated Docker networks.
-- Use container or service names for internal service communication.
-- Avoid exposing additional host ports unless necessary.
-
-Before deploying a new application or service, request a port allocation from the administrator. The administrator must perform a port audit and assign an available host port before deployment.
-
-#### Port Recommendation Assistance
-
-Administrators may run `opencode` and ask it to recommend a candidate host port for a new application or service. Provide the application or service details and the current port information when available.
-
-OpenCode recommendations are advisory only. The server administrator must independently verify current port usage and approve the final port allocation before deployment.
-
-Do not provide passwords, tokens, or other secrets to OpenCode.
+`opencode` may recommend a candidate port when given the application details and current port information. Its recommendation is advisory. The administrator must verify and approve the final port. Never provide OpenCode with passwords, tokens, or other secrets.
 
 ### 3.5 Network and Service Isolation
 
-Applications must use dedicated Docker networks to separate their services from unrelated applications.
-
-Recommended structure:
-
-- Public-facing services communicate through Nginx.
-- Application containers communicate through private Docker networks.
-- Database containers remain accessible only to authorized application services.
-- Only necessary host ports are published.
+- Use dedicated Docker networks for each application.
+- Route public-facing traffic through Nginx.
+- Keep application and database traffic on private Docker networks.
+- Publish only required host ports.
 
 ### 3.6 Deployment Compliance
 
-All deployments must follow these standards to ensure:
-
-- Consistent port allocation.
-- Controlled network exposure.
-- Proper service isolation.
-- Organized application ownership.
-- Maintainable application infrastructure.
+Every deployment must have approved ownership, ports, networks, and exposure. Keep the configuration organized and maintainable.
 
 ### 3.7 Protected Services
 
-The `cloudflared` container and the webhook deployment systemd service are strictly protected services requested by the developers.
+The following are protected:
 
-The webhook deployment listener is a live service. Only the server administrator may configure it, and it must be managed carefully. Before configuring or using it, read the listener documentation at:
+- The `cloudflared` container
+- The webhook deployment systemd service
+
+Do not stop, restart, remove, recreate, update, disable, or otherwise modify either service. Do not run Docker or `systemctl` commands that could affect them.
+
+Only the server administrator may configure the webhook listener. Before using it, read:
 
 ```text
 /home/admin/webhook-deployment-listener/README.md
 ```
 
-Administrators and other users must not stop, restart, remove, recreate, update, disable, or otherwise modify either protected service. Do not run Docker or `systemctl` commands that could affect them.
-
-Only the server administrator may configure the webhook deployment listener. Any action that may interrupt, disable, or otherwise affect the live listener requires explicit authorization from the developers.
+Any action that could interrupt or change the live listener requires explicit developer authorization.
 
 ### 3.8 Backup Before Changes
 
-Before updating, deploying, reconfiguring, restarting, rebuilding, or otherwise touching an application, service, database, Docker volume, or webhook deployment configuration, create and verify a current backup.
+Before changing an application, service, database, Docker volume, or webhook configuration:
 
-Before making the change:
+1. Identify the affected data, configuration, and services.
+2. Create a backup using the approved procedure.
+3. Confirm that the backup completed and is accessible.
+4. Confirm the restore or rollback steps.
+5. Record the backup location and planned change.
 
-1. Identify the data, configuration, and services affected.
-2. Create a backup using the approved backup procedure.
-3. Confirm that the backup completed successfully.
-4. Confirm that the backup is accessible and can be used for restoration.
-5. Confirm the rollback or restore steps before proceeding.
-6. Record the backup location and the intended change.
-
-Do not begin the change if a usable backup, rollback plan, or restore procedure is not available. Read-only diagnostic checks do not require a new backup unless they may modify data or configuration.
+Do not proceed without a usable backup and rollback plan. Read-only diagnostics do not require a new backup unless they may change data or configuration.
 
 ### 3.9 Administrative and Docker Command Safety
 
-Use `sudo` and Docker commands carefully. Before running a command:
+Before running a command:
 
 - Confirm the target user, directory, project, and Compose file.
-- Review the command and its effect before executing it.
-- Check active containers and services first:
+- Review the command and its impact.
+- Check the active containers and services:
 
   ```bash
   docker ps
   docker compose ps
   ```
 
-- Do not stop, remove, recreate, or prune containers unless the impact has been confirmed and the operation is approved.
-- Do not run broad destructive commands such as `docker compose down`, `docker system prune`, or container removal commands without explicit approval.
-- Make sure maintenance work does not interrupt active containers or unrelated applications.
+- Confirm approval before stopping, removing, recreating, or pruning containers.
+- Do not run broad destructive commands such as `docker compose down`, `docker system prune`, or unapproved container removal commands.
+- Do not interrupt active containers or unrelated applications.
 
 ## 4. Application Deployment Procedure
-
-This section establishes the standard procedure for deploying new applications and services on the Ubuntu Server.
 
 ### 4.1 Prepare the Application
 
 Before deployment:
 
-1. Prepare and test the application locally.
-2. Push the application codebase to its GitHub repository.
-3. Ensure the repository contains the necessary deployment files, such as `Dockerfile` and `compose.yaml`, when applicable.
-4. Confirm that the application is ready for server deployment.
-
-Using GitHub as the source of application code keeps deployments organized and simplifies updates.
+1. Test the application locally.
+2. Push the code to GitHub.
+3. Add the required deployment files, such as `Dockerfile` and `compose.yaml`.
+4. Confirm that the application is ready.
 
 ### 4.2 Request Server Resources
 
-Before deploying, coordinate with the server administrator to:
+Coordinate with the server administrator to:
 
-1. Create a dedicated Linux user account for the application.
-2. Assign Docker group access when required.
-3. Perform a port availability audit.
-4. Allocate an available host port.
-5. Determine the required Docker networks.
-6. Configure Nginx reverse proxy routing if the application needs public or intranet access.
+1. Create the dedicated Linux user.
+2. Grant Docker access when required.
+3. Audit and allocate a host port.
+4. Define the required Docker networks.
+5. Configure Nginx routing when needed.
 
-Do not independently assign ports or modify shared infrastructure configurations.
+Do not assign ports or change shared infrastructure yourself.
 
 ### 4.3 Prepare the Application Directory
 
-Log in using the application's dedicated Linux account.
-
-Create a projects directory:
+Log in with the application's dedicated account:
 
 ```bash
 mkdir -p ~/projects
-```
-
-Navigate to the directory:
-
-```bash
 cd ~/projects
-```
-
-Clone the application repository:
-
-```bash
 git clone https://github.com/organization/repository.git
-```
-
-For private repositories, configure an authorized GitHub authentication method before cloning.
-
-Navigate into the application directory:
-
-```bash
 cd repository
 ```
 
+Use an authorized GitHub authentication method for private repositories.
+
 ### 4.4 Configure the Application
 
-1. Review the application's deployment documentation.
-2. Configure the required environment variables.
-3. Prepare the Docker Compose configuration.
-4. Configure the assigned host port.
-5. Connect the application to the appropriate Docker networks.
-6. Configure database connections and other dependencies.
-
-Keep credentials, tokens, and other sensitive configuration outside the Git repository.
+1. Read the application deployment documentation.
+2. Configure environment variables.
+3. Set the approved host port.
+4. Configure Docker networks and database connections.
+5. Keep credentials, tokens, and other secrets outside the repository.
 
 ### 4.5 Deploy the Application
 
-Before starting or updating services, check the active containers and confirm that the Compose project and services being operated on are correct:
+Check the target project and active services:
 
 ```bash
 docker ps
 docker compose ps
 ```
 
-Before making any deployment change, follow the backup and rollback requirements in [Section 3.8](#38-backup-before-changes).
-
-Start the application using Docker Compose:
+Complete the backup and rollback steps in [Section 3.8](#38-backup-before-changes), then start the application:
 
 ```bash
 docker compose up -d
-```
-
-Check the running containers:
-
-```bash
 docker compose ps
-```
-
-Check application logs:
-
-```bash
 docker compose logs -f
 ```
 
-Verify that the application and its supporting services are running correctly.
-
 ### 4.6 Verify the Deployment
 
-After deployment, verify:
+Confirm that:
 
 - All containers are running.
-- Application health checks pass.
-- Database connectivity works.
-- Nginx routing works correctly.
-- The application is accessible through its assigned URL.
+- Health checks pass.
+- Database connections work.
+- Nginx routing works.
+- The assigned URL is accessible.
 - No unnecessary host ports are exposed.
 
 ### 4.7 Webhook Deployment Listener
 
-The webhook deployment listener located at `/home/admin/webhook-deployment-listener` can automate the deployment of applications or services from GitHub Actions.
+The listener at `/home/admin/webhook-deployment-listener` can deploy applications from GitHub Actions.
 
-Before configuring or using the listener:
+Before using or configuring it:
 
 1. Read `/home/admin/webhook-deployment-listener/README.md`.
-2. Confirm the target application, service, repository, and deployment configuration.
-3. Confirm that the deployment does not affect the protected `cloudflared` container or webhook deployment systemd service.
-4. Keep webhook secrets, tokens, and other sensitive configuration outside the Git repository.
-5. Create and verify a current backup and confirm the rollback or restore procedure.
-6. Verify the deployment behavior before enabling it for production use.
+2. Confirm the target repository, application, service, and configuration.
+3. Confirm that the protected services will not be affected.
+4. Keep webhook secrets outside the repository.
+5. Create and verify a backup and rollback plan.
+6. Test the deployment before production use.
 
-Only the server administrator may configure this listener. Because it is live, all configuration and maintenance must be performed carefully. Do not stop, restart, remove, recreate, disable, or otherwise interrupt the listener without explicit developer authorization.
+Only the server administrator may configure the listener. Do not interrupt it without explicit developer authorization.
 
 ### 4.8 Automated Deployment Script
 
-An application repository may include a custom Python deployment script to automate its deployment flow. The script may provide:
-
-- Pre-deployment validation and dry-run checks.
-- Backup creation before changes are applied.
-- Docker Compose deployment and controlled updates.
-- Application and service health checks.
-- Deployment logs and clear failure reporting.
-- Automatic or administrator-approved rollback to the previous working version.
-- Post-deployment verification.
+A repository may include a Python deployment script for validation, backups, Docker Compose updates, health checks, logging, and rollback.
 
 The script must:
 
-- Use explicit application targets.
+- Target explicit applications.
 - Avoid broad destructive commands.
 - Preserve active containers.
-- Keep credentials outside the repository.
-- Never modify the protected `cloudflared` container or webhook deployment systemd service.
+- Keep secrets outside the repository.
+- Never modify the protected services.
 
-Test the script before production use and require administrator approval for operations that may cause downtime or data changes.
+Test the script before production use. Require administrator approval for downtime or data changes.
 
 ## 5. Application Maintenance
 
-All deployed applications must follow consistent maintenance procedures.
+Maintenance may include:
 
-Common operations include:
+- Pulling application updates from GitHub
+- Rebuilding images
+- Restarting application containers
+- Reviewing logs and health
+- Updating configuration
+- Performing database maintenance
 
-- Updating application code from GitHub.
-- Rebuilding Docker images.
-- Restarting application containers.
-- Reviewing application logs.
-- Checking container health.
-- Managing application configuration.
-- Performing database maintenance.
+Before any change:
 
-Before maintenance, follow the command safety requirements in [Section 3.9](#39-administrative-and-docker-command-safety) and ensure that protected services are not affected.
-
-Before making any maintenance change, also follow the backup and rollback requirements in [Section 3.8](#38-backup-before-changes).
+1. Follow [Section 3.9](#39-administrative-and-docker-command-safety).
+2. Confirm that protected services are not affected.
+3. Follow the backup and rollback requirements in [Section 3.8](#38-backup-before-changes).
 
 ## 6. Backup and Recovery
 
-This section documents procedures for protecting application data and restoring services after failures.
+Protect and restore:
 
-It covers:
+- Databases
+- Application data
+- Docker volumes
+- Backup schedules
+- Backup verification
+- Service and data restoration
 
-- Database backups.
-- Application data backups.
-- Docker volume backups.
-- Backup scheduling.
-- Backup verification.
-- Data and service restoration.
+Use the approved backup procedure and verify backups before relying on them.
 
 ## 7. Monitoring and Troubleshooting
 
-Administrators must regularly monitor the server and its hosted applications.
+Monitor:
 
-Monitor the following:
-
-- Server resource utilization.
-- Disk and memory usage.
-- Running services.
-- Docker container health.
-- Network connectivity.
-- Application logs.
-- Nginx logs.
-- Database availability.
-- Common server and application issues.
+- CPU, memory, and disk usage
+- Running services and Docker container health
+- Network connectivity
+- Application and Nginx logs
+- Database availability
+- Common server and application failures
 
 ### 7.1 OpenCode Server Diagnostics
 
-Administrators may run `opencode` to request read-only assistance with server diagnostics, including:
+Administrators may use `opencode` for read-only diagnostics, including server resources, service status, containers, logs, disks, memory, and network status.
 
-- Server health and resource usage.
-- Service status.
-- Running Docker containers.
-- Container health and logs.
-- Disk, memory, and network status.
-- Common troubleshooting information.
+Follow these rules:
 
-Use OpenCode with the following safeguards:
-
-- Prefer read-only diagnostic requests.
-- Review every proposed command before execution.
-- Do not allow destructive commands or automatic changes.
+- Prefer read-only requests.
+- Review every proposed command.
+- Reject destructive commands and automatic changes.
 - Never provide passwords, tokens, or other secrets.
-- Do not affect the protected `cloudflared` container or webhook deployment systemd service.
-- Verify OpenCode's output against the server before taking action.
-- Obtain administrator approval before making changes.
+- Never affect the protected services.
+- Verify the output on the server.
+- Get administrator approval before making changes.
 
 ## 8. Security and Access Management
 
-All administrators must follow established security practices when managing the server.
+Protect:
 
-This section covers:
-
-- SSH access and authentication.
-- Linux user and group permissions.
-- Sudo privileges.
-- Firewall configuration.
-- Docker access control.
-- Network exposure.
-- Application credentials.
-- Security updates.
+- SSH access and authentication
+- Linux users, groups, and sudo privileges
+- Firewall and Docker access
+- Network exposure
+- Application credentials
+- Security updates
 
 ### 8.1 Change a User Password
 
-An authorized administrator can reset a specific Linux account's password when the user forgets it:
+An authorized administrator can reset a user's password:
 
 ```bash
 sudo passwd username
 ```
 
-Replace `username` with the affected account name. Enter and confirm the new password when prompted.
-
-The user must use the new password during the next SSH login. Never share the account password with anyone. Do not record it in the application repository, handbook, logs, or messages.
+Replace `username` with the affected account. Never share or record the password in the repository, handbook, logs, or messages.
 
 ## 9. Reference and Operational Procedures
 
-This section contains additional technical references, configuration examples, command references, and operational procedures required for administering the CTU Ginatilan Ubuntu Server.
+Use this section for approved configuration examples, command references, and operational procedures for the CTU Ginatilan Ubuntu Server.

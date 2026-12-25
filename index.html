@@ -27,7 +27,7 @@
   <div class="sr-only" data-copy-status aria-live="polite"></div>
 
   <div class="site-shell">
-      <header class="mobile-header">
+    <header class="mobile-header">
       <div class="mobile-brand">
         <img class="brand-logo" src="assets/cebutech-ginatilan.webp" alt="CebuTech Ginatilan logo">
         <span>Ubuntu Server handbook</span>
@@ -42,7 +42,7 @@
 
     <div class="mobile-backdrop" data-mobile-backdrop></div>
 
-      <aside class="sidebar" id="site-sidebar">
+    <aside class="sidebar" id="site-sidebar">
       <div class="brand">
         <img class="brand-logo" src="assets/cebutech-ginatilan.webp" alt="CebuTech Ginatilan logo">
         <div>
@@ -58,13 +58,13 @@
         <ol class="contents-list">
           <li><a href="#purpose-and-scope"><span>01</span>Purpose and Scope</a></li>
           <li><a href="#server-access"><span>02</span>Server Access</a></li>
-          <li><a href="#infrastructure"><span>03</span>Infrastructure Standards</a></li>
-          <li><a href="#deployment"><span>04</span>Deployment Procedure</a></li>
-          <li><a href="#maintenance"><span>05</span>Application Maintenance</a></li>
-          <li><a href="#backup-recovery"><span>06</span>Backup and Recovery</a></li>
-          <li><a href="#monitoring"><span>07</span>Monitoring and Troubleshooting</a></li>
-          <li><a href="#security"><span>08</span>Security and Access</a></li>
-          <li><a href="#reference"><span>09</span>Reference Procedures</a></li>
+          <li><a href="#infrastructure-and-deployment-standards"><span>03</span>Infrastructure Standards</a></li>
+          <li><a href="#application-deployment-procedure"><span>04</span>Deployment Procedure</a></li>
+          <li><a href="#application-maintenance"><span>05</span>Application Maintenance</a></li>
+          <li><a href="#backup-and-recovery"><span>06</span>Backup and Recovery</a></li>
+          <li><a href="#monitoring-and-troubleshooting"><span>07</span>Monitoring and Troubleshooting</a></li>
+          <li><a href="#security-and-access-management"><span>08</span>Security and Access</a></li>
+          <li><a href="#reference-and-operational-procedures"><span>09</span>Reference Procedures</a></li>
         </ol>
       </nav>
 
@@ -95,7 +95,7 @@
         <div class="hero-content">
           <p class="eyebrow">CebuTech Ginatilan</p>
           <h1>Ubuntu Server Administration</h1>
-          <p class="hero-intro">A practical operating reference for administrators managing the intranet, its applications, and its supporting services.</p>
+          <p class="hero-intro">A practical operating reference for administrators managing the CTU Ginatilan Intranet Ubuntu Server.</p>
         </div>
       </header>
 
@@ -141,20 +141,16 @@
           <div class="chapter-marker">01</div>
           <div class="chapter-body">
             <h2>Purpose and Scope</h2>
-            <p class="lead">This handbook documents the administration, maintenance, security, and deployment procedures for the CebuTech Ginatilan Intranet, hosted on a private Ubuntu Server.</p>
-            <p>It serves as a centralized technical reference for administrators responsible for managing the server, applications, services, and supporting infrastructure.</p>
+            <p class="lead">This handbook defines the administration, security, deployment, maintenance, backup, and troubleshooting rules for the CTU Ginatilan Intranet Ubuntu Server.</p>
             <div class="coverage">
               <p class="small-heading">This handbook covers</p>
               <ul class="feature-list">
-                <li>Ubuntu Server administration</li>
-                <li>Network configuration and security</li>
-                <li>User and access management</li>
-                <li>Docker container infrastructure</li>
-                <li>Nginx reverse proxy configuration</li>
-                <li>Database management</li>
-                <li>Application deployment and maintenance</li>
-                <li>Backup and recovery</li>
-                <li>Monitoring and troubleshooting</li>
+                <li>Ubuntu Server and network administration</li>
+                <li>Linux users, access, and security</li>
+                <li>Docker and Docker Compose</li>
+                <li>Nginx reverse proxy</li>
+                <li>Database and application management</li>
+                <li>Backup, recovery, monitoring, and troubleshooting</li>
               </ul>
             </div>
           </div>
@@ -164,313 +160,234 @@
           <div class="chapter-marker">02</div>
           <div class="chapter-body">
             <h2>Server Access</h2>
-            <p class="lead">Administrators connect to the Ubuntu Server through its command-line environment.</p>
-
             <h3>2.1 Prerequisites</h3>
             <p>Before connecting:</p>
             <ul>
-              <li>Ensure the Ubuntu Server is powered on and accessible.</li>
-              <li>Connect your computer to the same network as the server.</li>
-              <li>Ensure the server responds to network connectivity checks.</li>
-              <li>Have an authorized server username and password.</li>
+              <li>Confirm that the server is powered on.</li>
+              <li>Connect to the same network as the server.</li>
+              <li>Have an authorized Linux username and password.</li>
             </ul>
 
             <h3>2.2 Connect to the Ubuntu Server</h3>
-            <ol class="procedure-list">
-              <li>Open Windows PowerShell.</li>
-              <li>Check network connectivity:</li>
-            </ol>
-            <pre class="command-block" data-language="PowerShell"><code>ping 192.168.3.32</code></pre>
-            <ol class="procedure-list" start="3">
-              <li>Connect through SSH using your assigned server account:</li>
-            </ol>
-            <pre class="command-block" data-language="PowerShell"><code>ssh username@192.168.3.32</code></pre>
-            <ol class="procedure-list" start="4">
-              <li>Enter your account password when prompted.</li>
-              <li>Once authenticated, you can execute commands on the Ubuntu Server.</li>
-            </ol>
-            <div class="inline-note">Replace <code>username</code> with your assigned Linux username.</div>
+            <p>Open Windows PowerShell and run:</p>
+            <pre class="command-block" data-language="PowerShell"><code>ping 192.168.3.32
+ssh username@192.168.3.32</code></pre>
+            <p>Enter the password when prompted. Replace <code>username</code> with your assigned Linux username.</p>
           </div>
         </section>
 
-        <section class="chapter" id="infrastructure">
+        <section class="chapter" id="infrastructure-and-deployment-standards">
           <div class="chapter-marker">03</div>
           <div class="chapter-body">
             <h2>Infrastructure and Deployment Standards</h2>
-            <p class="lead">All applications and services must follow consistent infrastructure and deployment standards to maintain a secure and manageable server environment.</p>
+            <p class="lead">Follow these rules for every application and service.</p>
 
             <h3>3.1 Dedicated User Accounts</h3>
-            <p>Every new application or service must have its own dedicated Linux user account.</p>
-            <p>This provides:</p>
-            <ul>
-              <li>Separation between applications and services.</li>
-              <li>Organized ownership of application files.</li>
-              <li>Controlled access to application directories.</li>
-              <li>Easier maintenance and troubleshooting.</li>
-            </ul>
-            <p>Each dedicated application account must have Docker group access when required for container management.</p>
+            <p>Give every application or service its own Linux user. Grant Docker group access only when needed:</p>
             <pre class="code-block" data-language="bash"><code>sudo adduser appname
 sudo usermod -aG docker appname</code></pre>
-            <p class="caption">Replace <code>appname</code> with the application's assigned username.</p>
+            <p class="caption">Replace <code>appname</code> with the assigned application username.</p>
 
             <h3>3.2 Docker-Only Deployment Policy</h3>
             <div class="rule-card">
-              <p><strong>Docker containerization is the required and standard deployment approach for all applications and services hosted on the server.</strong></p>
-              <p>Native, bare-metal, and direct host deployments are prohibited, except for approved infrastructure components required to support the Docker platform.</p>
+              <p><strong>All applications, databases, and supporting services must run in Docker containers managed by Docker Compose.</strong></p>
+              <p>Do not deploy applications directly on the Ubuntu host. Bare-metal deployments are prohibited unless they are approved infrastructure components required by the Docker platform.</p>
+              <p>The host may run only approved infrastructure and administration components.</p>
             </div>
-            <p>Containerization provides:</p>
-            <ul>
-              <li>Application isolation.</li>
-              <li>Consistent deployment environments.</li>
-              <li>Simplified application management.</li>
-              <li>Easier maintenance and updates.</li>
-              <li>Controlled service communication.</li>
-            </ul>
-            <p>Applications should use Docker Compose to manage their containers and related services.</p>
-            <p>Applications and services must not be installed or deployed directly on the Ubuntu Server. All applications, databases, and supporting services must run in Docker containers managed through Docker Compose.</p>
-            <p>The Ubuntu Server host may only run approved infrastructure and administration components required to support the container platform.</p>
 
             <h3>3.3 Container Structure</h3>
-            <p>For full-stack applications, run each independent service in its own container. A typical structure may include:</p>
             <ul>
-              <li>Frontend container</li>
-              <li>Backend or API container</li>
-              <li>Database container</li>
-              <li>Worker, queue, or other supporting-service containers when required</li>
+              <li>Run each independent full-stack service in its own container.</li>
+              <li>Use separate containers for the frontend, API, database, worker, and other required services.</li>
+              <li>Use a multi-stage Docker build and a maintained, lightweight base image.</li>
+              <li>Keep only runtime dependencies in the final image.</li>
+              <li>Keep database containers private.</li>
             </ul>
-            <p>Services must communicate through dedicated Docker networks and service names. Keep database containers private and do not expose them to the host unless there is an approved operational requirement.</p>
-            <p>For a simple single-service application, use one container. Use a multi-stage Docker build and a lightweight, maintained base image. The final image should contain only the runtime dependencies required to run the application.</p>
 
             <h3>3.4 Port Allocation and Reverse Proxy</h3>
-            <p>Each application should use only one exposed host port whenever possible to minimize exposed ports and simplify port management.</p>
-            <p>For full-stack applications or applications containing multiple services:</p>
             <ul>
-              <li>Use Nginx reverse proxy to route incoming requests to the appropriate services.</li>
-              <li>Use internal container ports for communication between services.</li>
-              <li>Connect related services through dedicated Docker networks.</li>
-              <li>Use container or service names for internal service communication.</li>
-              <li>Avoid exposing additional host ports unless necessary.</li>
+              <li>Use one exposed host port per application whenever possible.</li>
+              <li>Request a port from the server administrator before deployment.</li>
+              <li>The administrator must audit current port usage and approve the allocation.</li>
+              <li>Use Nginx for incoming traffic and internal container ports for service communication.</li>
+              <li>Use Docker service names for internal communication.</li>
+              <li>Do not expose additional host ports without approval.</li>
             </ul>
-            <p>Before deploying a new application or service, request a port allocation from the administrator. The administrator must perform a port audit and assign an available host port before deployment.</p>
-
             <div class="sub-callout">
               <h4>Port recommendation assistance</h4>
-              <p>Administrators may run <code>opencode</code> and ask it to recommend a candidate host port for a new application or service. Provide the application or service details and the current port information when available.</p>
-              <p>OpenCode recommendations are advisory only. The server administrator must independently verify current port usage and approve the final port allocation before deployment.</p>
-              <p><strong>Do not provide passwords, tokens, or other secrets to OpenCode.</strong></p>
+              <p><code>opencode</code> may recommend a candidate port when given the application details and current port information. Its recommendation is advisory. The administrator must verify and approve the final port.</p>
+              <p><strong>Never provide OpenCode with passwords, tokens, or other secrets.</strong></p>
             </div>
 
             <h3>3.5 Network and Service Isolation</h3>
-            <p>Applications must use dedicated Docker networks to separate their services from unrelated applications.</p>
-            <p>Recommended structure:</p>
             <ul>
-              <li>Public-facing services communicate through Nginx.</li>
-              <li>Application containers communicate through private Docker networks.</li>
-              <li>Database containers remain accessible only to authorized application services.</li>
-              <li>Only necessary host ports are published.</li>
+              <li>Use dedicated Docker networks for each application.</li>
+              <li>Route public-facing traffic through Nginx.</li>
+              <li>Keep application and database traffic on private Docker networks.</li>
+              <li>Publish only required host ports.</li>
             </ul>
 
             <h3>3.6 Deployment Compliance</h3>
-            <p>All deployments must follow these standards to ensure:</p>
-            <ul>
-              <li>Consistent port allocation.</li>
-              <li>Controlled network exposure.</li>
-              <li>Proper service isolation.</li>
-              <li>Organized application ownership.</li>
-              <li>Maintainable application infrastructure.</li>
-            </ul>
+            <p>Every deployment must have approved ownership, ports, networks, and exposure. Keep the configuration organized and maintainable.</p>
 
             <h3>3.7 Protected Services</h3>
             <div class="danger-card">
-              <p>The <code>cloudflared</code> container and the webhook deployment systemd service are strictly protected services requested by the developers.</p>
+              <p>The <code>cloudflared</code> container and the webhook deployment systemd service are protected.</p>
+              <p>Do not stop, restart, remove, recreate, update, disable, or otherwise modify either service. Do not run Docker or <code>systemctl</code> commands that could affect them.</p>
             </div>
-            <p>The webhook deployment listener is a live service. Only the server administrator may configure it, and it must be managed carefully. Before configuring or using it, read the listener documentation at:</p>
+            <p>Only the server administrator may configure the webhook listener. Before using it, read:</p>
             <pre class="code-block" data-language="text"><code>/home/admin/webhook-deployment-listener/README.md</code></pre>
-            <p>Administrators and other users must not stop, restart, remove, recreate, update, disable, or otherwise modify either protected service. Do not run Docker or <code>systemctl</code> commands that could affect them.</p>
-            <p>Only the server administrator may configure the webhook deployment listener. Any action that may interrupt, disable, or otherwise affect the live listener requires explicit authorization from the developers.</p>
+            <p>Any action that could interrupt or change the live listener requires explicit developer authorization.</p>
 
             <h3 id="backup-before-changes">3.8 Backup Before Changes</h3>
-            <p>Before updating, deploying, reconfiguring, restarting, rebuilding, or otherwise touching an application, service, database, Docker volume, or webhook deployment configuration, create and verify a current backup.</p>
-            <p>Before making the change:</p>
+            <p>Before changing an application, service, database, Docker volume, or webhook configuration:</p>
             <ol>
-              <li>Identify the data, configuration, and services affected.</li>
-              <li>Create a backup using the approved backup procedure.</li>
-              <li>Confirm that the backup completed successfully.</li>
-              <li>Confirm that the backup is accessible and can be used for restoration.</li>
-              <li>Confirm the rollback or restore steps before proceeding.</li>
-              <li>Record the backup location and the intended change.</li>
+              <li>Identify the affected data, configuration, and services.</li>
+              <li>Create a backup using the approved procedure.</li>
+              <li>Confirm that the backup completed and is accessible.</li>
+              <li>Confirm the restore or rollback steps.</li>
+              <li>Record the backup location and planned change.</li>
             </ol>
-            <div class="warning-strip">Do not begin the change if a usable backup, rollback plan, or restore procedure is not available. Read-only diagnostic checks do not require a new backup unless they may modify data or configuration.</div>
+            <div class="warning-strip">Do not proceed without a usable backup and rollback plan. Read-only diagnostics do not require a new backup unless they may change data or configuration.</div>
 
             <h3 id="command-safety">3.9 Administrative and Docker Command Safety</h3>
-            <p>Use <code>sudo</code> and Docker commands carefully. Before running a command:</p>
+            <p>Before running a command:</p>
             <ul>
               <li>Confirm the target user, directory, project, and Compose file.</li>
-              <li>Review the command and its effect before executing it.</li>
-              <li>Check active containers and services first:</li>
+              <li>Review the command and its impact.</li>
+              <li>Check the active containers and services:</li>
             </ul>
             <pre class="command-block" data-language="bash"><code>docker ps
 docker compose ps</code></pre>
             <ul>
-              <li>Do not stop, remove, recreate, or prune containers unless the impact has been confirmed and the operation is approved.</li>
-              <li>Do not run broad destructive commands such as <code>docker compose down</code>, <code>docker system prune</code>, or container removal commands without explicit approval.</li>
-              <li>Make sure maintenance work does not interrupt active containers or unrelated applications.</li>
+              <li>Confirm approval before stopping, removing, recreating, or pruning containers.</li>
+              <li>Do not run broad destructive commands such as <code>docker compose down</code>, <code>docker system prune</code>, or unapproved container removal commands.</li>
+              <li>Do not interrupt active containers or unrelated applications.</li>
             </ul>
           </div>
         </section>
 
-        <section class="chapter" id="deployment">
+        <section class="chapter" id="application-deployment-procedure">
           <div class="chapter-marker">04</div>
           <div class="chapter-body">
             <h2>Application Deployment Procedure</h2>
-            <p class="lead">Use this procedure when deploying a new application or service on the Ubuntu Server.</p>
 
             <h3>4.1 Prepare the Application</h3>
-            <p>Before deployment:</p>
             <ol>
-              <li>Prepare and test the application locally.</li>
-              <li>Push the application codebase to its GitHub repository.</li>
-              <li>Ensure the repository contains the necessary deployment files, such as <code>Dockerfile</code> and <code>compose.yaml</code>, when applicable.</li>
-              <li>Confirm that the application is ready for server deployment.</li>
+              <li>Test the application locally.</li>
+              <li>Push the code to GitHub.</li>
+              <li>Add the required deployment files, such as <code>Dockerfile</code> and <code>compose.yaml</code>.</li>
+              <li>Confirm that the application is ready.</li>
             </ol>
-            <p>Using GitHub as the source of application code keeps deployments organized and simplifies updates.</p>
 
             <h3>4.2 Request Server Resources</h3>
-            <p>Before deploying, coordinate with the server administrator to:</p>
+            <p>Coordinate with the server administrator to:</p>
             <ol>
-              <li>Create a dedicated Linux user account for the application.</li>
-              <li>Assign Docker group access when required.</li>
-              <li>Perform a port availability audit.</li>
-              <li>Allocate an available host port.</li>
-              <li>Determine the required Docker networks.</li>
-              <li>Configure Nginx reverse proxy routing if the application needs public or intranet access.</li>
+              <li>Create the dedicated Linux user.</li>
+              <li>Grant Docker access when required.</li>
+              <li>Audit and allocate a host port.</li>
+              <li>Define the required Docker networks.</li>
+              <li>Configure Nginx routing when needed.</li>
             </ol>
-            <p><strong>Do not independently assign ports or modify shared infrastructure configurations.</strong></p>
+            <p><strong>Do not assign ports or change shared infrastructure yourself.</strong></p>
 
             <h3>4.3 Prepare the Application Directory</h3>
-            <p>Log in using the application's dedicated Linux account.</p>
-            <p>Create a projects directory:</p>
-            <pre class="command-block" data-language="bash"><code>mkdir -p ~/projects</code></pre>
-            <p>Navigate to the directory:</p>
-            <pre class="command-block" data-language="bash"><code>cd ~/projects</code></pre>
-            <p>Clone the application repository:</p>
-            <pre class="command-block" data-language="bash"><code>git clone https://github.com/organization/repository.git</code></pre>
-            <p>For private repositories, configure an authorized GitHub authentication method before cloning.</p>
-            <p>Navigate into the application directory:</p>
-            <pre class="command-block" data-language="bash"><code>cd repository</code></pre>
+            <p>Log in with the application's dedicated account:</p>
+            <pre class="command-block" data-language="bash"><code>mkdir -p ~/projects
+cd ~/projects
+git clone https://github.com/organization/repository.git
+cd repository</code></pre>
+            <p>Use an authorized GitHub authentication method for private repositories.</p>
 
             <h3>4.4 Configure the Application</h3>
             <ol>
-              <li>Review the application's deployment documentation.</li>
-              <li>Configure the required environment variables.</li>
-              <li>Prepare the Docker Compose configuration.</li>
-              <li>Configure the assigned host port.</li>
-              <li>Connect the application to the appropriate Docker networks.</li>
-              <li>Configure database connections and other dependencies.</li>
+              <li>Read the application deployment documentation.</li>
+              <li>Configure environment variables.</li>
+              <li>Set the approved host port.</li>
+              <li>Configure Docker networks and database connections.</li>
+              <li>Keep credentials, tokens, and other secrets outside the repository.</li>
             </ol>
-            <p>Keep credentials, tokens, and other sensitive configuration outside the Git repository.</p>
 
             <h3>4.5 Deploy the Application</h3>
-            <p>Before starting or updating services, check the active containers and confirm that the Compose project and services being operated on are correct:</p>
+            <p>Check the target project and active services:</p>
             <pre class="command-block" data-language="bash"><code>docker ps
 docker compose ps</code></pre>
-            <p>Before making any deployment change, follow the backup and rollback requirements in <a href="#backup-before-changes">Section 3.8</a>.</p>
-            <p>Start the application using Docker Compose:</p>
-            <pre class="command-block" data-language="bash"><code>docker compose up -d</code></pre>
-            <p>Check the running containers:</p>
-            <pre class="command-block" data-language="bash"><code>docker compose ps</code></pre>
-            <p>Check application logs:</p>
-            <pre class="command-block" data-language="bash"><code>docker compose logs -f</code></pre>
-            <p>Verify that the application and its supporting services are running correctly.</p>
+            <p>Complete the backup and rollback steps in <a href="#backup-before-changes">Section 3.8</a>, then start the application:</p>
+            <pre class="command-block" data-language="bash"><code>docker compose up -d
+docker compose ps
+docker compose logs -f</code></pre>
 
             <h3>4.6 Verify the Deployment</h3>
-            <p>After deployment, verify:</p>
             <ul class="check-list">
               <li>All containers are running.</li>
-              <li>Application health checks pass.</li>
-              <li>Database connectivity works.</li>
-              <li>Nginx routing works correctly.</li>
-              <li>The application is accessible through its assigned URL.</li>
+              <li>Health checks pass.</li>
+              <li>Database connections work.</li>
+              <li>Nginx routing works.</li>
+              <li>The assigned URL is accessible.</li>
               <li>No unnecessary host ports are exposed.</li>
             </ul>
 
             <h3>4.7 Webhook Deployment Listener</h3>
-            <p>The webhook deployment listener located at <code>/home/admin/webhook-deployment-listener</code> can automate the deployment of applications or services from GitHub Actions.</p>
-            <p>Before configuring or using the listener:</p>
+            <p>The listener at <code>/home/admin/webhook-deployment-listener</code> can deploy applications from GitHub Actions.</p>
+            <p>Before using or configuring it:</p>
             <ol>
               <li>Read <code>/home/admin/webhook-deployment-listener/README.md</code>.</li>
-              <li>Confirm the target application, service, repository, and deployment configuration.</li>
-              <li>Confirm that the deployment does not affect the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
-              <li>Keep webhook secrets, tokens, and other sensitive configuration outside the Git repository.</li>
-              <li>Create and verify a current backup and confirm the rollback or restore procedure.</li>
-              <li>Verify the deployment behavior before enabling it for production use.</li>
+              <li>Confirm the target repository, application, service, and configuration.</li>
+              <li>Confirm that the protected services will not be affected.</li>
+              <li>Keep webhook secrets outside the repository.</li>
+              <li>Create and verify a backup and rollback plan.</li>
+              <li>Test the deployment before production use.</li>
             </ol>
-            <p>Only the server administrator may configure this listener. Because it is live, all configuration and maintenance must be performed carefully. Do not stop, restart, remove, recreate, disable, or otherwise interrupt the listener without explicit developer authorization.</p>
+            <p>Only the server administrator may configure the listener. Do not interrupt it without explicit developer authorization.</p>
 
             <h3>4.8 Automated Deployment Script</h3>
-            <p>An application repository may include a custom Python deployment script to automate its deployment flow. The script may provide:</p>
-            <ul>
-              <li>Pre-deployment validation and dry-run checks.</li>
-              <li>Backup creation before changes are applied.</li>
-              <li>Docker Compose deployment and controlled updates.</li>
-              <li>Application and service health checks.</li>
-              <li>Deployment logs and clear failure reporting.</li>
-              <li>Automatic or administrator-approved rollback to the previous working version.</li>
-              <li>Post-deployment verification.</li>
-            </ul>
+            <p>A repository may include a Python deployment script for validation, backups, Docker Compose updates, health checks, logging, and rollback.</p>
             <p>The script must:</p>
             <ul>
-              <li>Use explicit application targets.</li>
+              <li>Target explicit applications.</li>
               <li>Avoid broad destructive commands.</li>
               <li>Preserve active containers.</li>
-              <li>Keep credentials outside the repository.</li>
-              <li>Never modify the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
+              <li>Keep secrets outside the repository.</li>
+              <li>Never modify the protected services.</li>
             </ul>
-            <p>Test the script before production use and require administrator approval for operations that may cause downtime or data changes.</p>
+            <p>Test the script before production use. Require administrator approval for downtime or data changes.</p>
           </div>
         </section>
 
-        <section class="chapter" id="maintenance">
+        <section class="chapter" id="application-maintenance">
           <div class="chapter-marker">05</div>
           <div class="chapter-body">
             <h2>Application Maintenance</h2>
-            <p class="lead">All deployed applications must follow consistent maintenance procedures.</p>
-            <p>Common operations include:</p>
+            <p>Maintenance may include:</p>
             <ul>
-              <li>Updating application code from GitHub.</li>
-              <li>Rebuilding Docker images.</li>
-              <li>Restarting application containers.</li>
-              <li>Reviewing application logs.</li>
-              <li>Checking container health.</li>
-              <li>Managing application configuration.</li>
-              <li>Performing database maintenance.</li>
+              <li>Pulling application updates from GitHub</li>
+              <li>Rebuilding images</li>
+              <li>Restarting application containers</li>
+              <li>Reviewing logs and health</li>
+              <li>Updating configuration</li>
+              <li>Performing database maintenance</li>
             </ul>
             <div class="split-notes">
               <div>
-                <p class="small-heading">Command safety</p>
-                <p>Before maintenance, follow the command safety requirements in <a href="#command-safety">Section 3.9</a> and ensure that protected services are not affected.</p>
-              </div>
-              <div>
-                <p class="small-heading">Backup first</p>
-                <p>Before making any maintenance change, also follow the backup and rollback requirements in <a href="#backup-before-changes">Section 3.8</a>.</p>
+                <p class="small-heading">Before any change</p>
+                <p>Follow <a href="#command-safety">Section 3.9</a>, confirm that protected services are not affected, and follow the backup and rollback requirements in <a href="#backup-before-changes">Section 3.8</a>.</p>
               </div>
             </div>
           </div>
         </section>
 
-        <section class="chapter" id="backup-recovery">
+        <section class="chapter" id="backup-and-recovery">
           <div class="chapter-marker">06</div>
           <div class="chapter-body">
             <h2>Backup and Recovery</h2>
-            <p class="lead">Protect application data and restore services after failures.</p>
-            <p>This section covers:</p>
+            <p>Protect and restore:</p>
             <ul>
-              <li>Database backups.</li>
-              <li>Application data backups.</li>
-              <li>Docker volume backups.</li>
-              <li>Backup scheduling.</li>
-              <li>Backup verification.</li>
-              <li>Data and service restoration.</li>
+              <li>Databases</li>
+              <li>Application data</li>
+              <li>Docker volumes</li>
+              <li>Backup schedules</li>
+              <li>Backup verification</li>
+              <li>Service and data restoration</li>
             </ul>
             <div class="empty-guidance">
               <span class="empty-mark" aria-hidden="true">
@@ -478,86 +395,68 @@ docker compose ps</code></pre>
                   <use href="assets/icons/lucide.svg#plus"></use>
                 </svg>
               </span>
-              <p>Use the approved backup procedure for the specific application or service. Do not begin a change until the backup and restore path have been verified.</p>
+              <p>Use the approved backup procedure and verify backups before relying on them.</p>
             </div>
           </div>
         </section>
 
-        <section class="chapter" id="monitoring">
+        <section class="chapter" id="monitoring-and-troubleshooting">
           <div class="chapter-marker">07</div>
           <div class="chapter-body">
             <h2>Monitoring and Troubleshooting</h2>
-            <p class="lead">Regularly monitor the server and its hosted applications before taking corrective action.</p>
-            <p>Monitor the following:</p>
+            <p>Monitor:</p>
             <ul class="two-column-list">
-              <li>Server resource utilization.</li>
-              <li>Disk and memory usage.</li>
-              <li>Running services.</li>
-              <li>Docker container health.</li>
-              <li>Network connectivity.</li>
-              <li>Application logs.</li>
-              <li>Nginx logs.</li>
-              <li>Database availability.</li>
-              <li>Common server and application issues.</li>
+              <li>CPU, memory, and disk usage</li>
+              <li>Running services and Docker container health</li>
+              <li>Network connectivity</li>
+              <li>Application and Nginx logs</li>
+              <li>Database availability</li>
+              <li>Common server and application failures</li>
             </ul>
 
             <h3>7.1 OpenCode Server Diagnostics</h3>
-            <p>Administrators may run <code>opencode</code> to request read-only assistance with server diagnostics, including:</p>
-            <ul>
-              <li>Server health and resource usage.</li>
-              <li>Service status.</li>
-              <li>Running Docker containers.</li>
-              <li>Container health and logs.</li>
-              <li>Disk, memory, and network status.</li>
-              <li>Common troubleshooting information.</li>
-            </ul>
+            <p>Administrators may use <code>opencode</code> for read-only diagnostics, including server resources, service status, containers, logs, disks, memory, and network status.</p>
             <div class="sub-callout">
               <h4>Use OpenCode with care</h4>
               <ul>
-                <li>Prefer read-only diagnostic requests.</li>
-                <li>Review every proposed command before execution.</li>
-                <li>Do not allow destructive commands or automatic changes.</li>
+                <li>Prefer read-only requests.</li>
+                <li>Review every proposed command.</li>
+                <li>Reject destructive commands and automatic changes.</li>
                 <li>Never provide passwords, tokens, or other secrets.</li>
-                <li>Do not affect the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
-                <li>Verify OpenCode's output against the server before taking action.</li>
-                <li>Obtain administrator approval before making changes.</li>
+                <li>Never affect the protected services.</li>
+                <li>Verify the output on the server.</li>
+                <li>Get administrator approval before making changes.</li>
               </ul>
             </div>
           </div>
         </section>
 
-        <section class="chapter" id="security">
+        <section class="chapter" id="security-and-access-management">
           <div class="chapter-marker">08</div>
           <div class="chapter-body">
             <h2>Security and Access Management</h2>
-            <p class="lead">Follow established security practices whenever you manage the server.</p>
-            <p>This section covers:</p>
+            <p>Protect:</p>
             <ul class="two-column-list">
-              <li>SSH access and authentication.</li>
-              <li>Linux user and group permissions.</li>
-              <li>Sudo privileges.</li>
-              <li>Firewall configuration.</li>
-              <li>Docker access control.</li>
-              <li>Network exposure.</li>
-              <li>Application credentials.</li>
-              <li>Security updates.</li>
+              <li>SSH access and authentication</li>
+              <li>Linux users, groups, and sudo privileges</li>
+              <li>Firewall and Docker access</li>
+              <li>Network exposure</li>
+              <li>Application credentials</li>
+              <li>Security updates</li>
             </ul>
 
             <h3>8.1 Change a User Password</h3>
-            <p>An authorized administrator can reset a specific Linux account's password when the user forgets it:</p>
+            <p>An authorized administrator can reset a user's password:</p>
             <pre class="command-block" data-language="bash"><code>sudo passwd username</code></pre>
-            <p>Replace <code>username</code> with the affected account name. Enter and confirm the new password when prompted.</p>
-            <div class="danger-card">
-              <p>The user must use the new password during the next SSH login. Never share the account password with anyone. Do not record it in the application repository, handbook, logs, or messages.</p>
-            </div>
+            <p>Replace <code>username</code> with the affected account. Never share or record the password in the repository, handbook, logs, or messages.</p>
           </div>
         </section>
 
-        <section class="chapter" id="reference">
+        <section class="chapter" id="reference-and-operational-procedures">
           <div class="chapter-marker">09</div>
           <div class="chapter-body">
             <h2>Reference and Operational Procedures</h2>
-            <p class="lead">This section contains additional technical references, configuration examples, command references, and operational procedures required for administering the CebuTech Ginatilan Ubuntu Server.</p>
+            <p>Use this section for approved configuration examples, command references, and operational procedures for the CTU Ginatilan Ubuntu Server.</p>
             <div class="closing-card">
               <p class="closing-mark" aria-hidden="true">CebuTech</p>
               <div>
