@@ -29,11 +29,9 @@
         <span>Ubuntu Server handbook</span>
       </div>
       <button class="mobile-menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">
-        <span class="hamburger-icon" aria-hidden="true">
-          <span></span>
-          <span></span>
-          <span></span>
-        </span>
+        <svg class="icon" data-menu-icon aria-hidden="true" focusable="false">
+          <use href="assets/icons/lucide.svg#menu"></use>
+        </svg>
         <span class="sr-only" data-menu-label>Open navigation</span>
       </button>
     </header>
@@ -69,7 +67,9 @@
       <div class="sidebar-bottom">
         <div class="theme-toggle-row">
           <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Use dark theme">
-            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <svg class="icon" data-theme-icon aria-hidden="true" focusable="false">
+              <use href="assets/icons/lucide.svg#moon"></use>
+            </svg>
             <span class="sr-only" data-theme-label>Dark theme</span>
           </button>
         </div>
@@ -86,7 +86,7 @@
         <div class="hero-meta">
           <span>Administrator reference</span>
           <span class="meta-divider" aria-hidden="true"></span>
-          <span>Public-safe edition</span>
+          <span>Private administrator edition</span>
         </div>
         <div class="hero-content">
           <p class="eyebrow">CebuTech Ginatilan</p>
@@ -96,13 +96,21 @@
       </header>
 
       <div class="public-note">
-        <span class="note-symbol" aria-hidden="true">i</span>
-        <p><strong>Public edition.</strong> Internal server addresses and installation paths are shown as placeholders. Confirm the current values with the server administrator before using a command.</p>
+        <span class="note-symbol" aria-hidden="true">
+          <svg class="icon" focusable="false">
+            <use href="assets/icons/lucide.svg#info"></use>
+          </svg>
+        </span>
+        <p><strong>Internal edition.</strong> This handbook contains operational server addresses, service names, and installation paths. Keep it restricted to authorized administrators.</p>
       </div>
 
       <section class="change-gate" aria-labelledby="change-gate-title">
         <div class="gate-heading">
-          <span class="gate-icon" aria-hidden="true">!</span>
+          <span class="gate-icon" aria-hidden="true">
+            <svg class="icon" focusable="false">
+              <use href="assets/icons/lucide.svg#triangle-alert"></use>
+            </svg>
+          </span>
           <div>
             <p class="eyebrow">Before you make a change</p>
             <h2 id="change-gate-title">Protect the running system first.</h2>
@@ -119,7 +127,7 @@
           </div>
           <div class="gate-item">
             <span class="gate-number">03</span>
-            <p>Never interrupt protected tunnel or webhook deployment services without authorization.</p>
+            <p>Never interrupt the protected <code>cloudflared</code> container or webhook deployment systemd service without authorization.</p>
           </div>
         </div>
       </section>
@@ -168,16 +176,16 @@
               <li>Open Windows PowerShell.</li>
               <li>Check network connectivity:</li>
             </ol>
-            <pre class="command-block" data-language="PowerShell"><code>ping &lt;server-ip&gt;</code></pre>
+            <pre class="command-block" data-language="PowerShell"><code>ping 192.168.3.32</code></pre>
             <ol class="procedure-list" start="3">
               <li>Connect through SSH using your assigned server account:</li>
             </ol>
-            <pre class="command-block" data-language="PowerShell"><code>ssh username@&lt;server-ip&gt;</code></pre>
+            <pre class="command-block" data-language="PowerShell"><code>ssh username@192.168.3.32</code></pre>
             <ol class="procedure-list" start="4">
               <li>Enter your account password when prompted.</li>
               <li>Once authenticated, you can execute commands on the Ubuntu Server.</li>
             </ol>
-            <div class="inline-note">Replace <code>username</code> and <code>&lt;server-ip&gt;</code> with the values assigned by the server administrator.</div>
+            <div class="inline-note">Replace <code>username</code> with your assigned Linux username.</div>
           </div>
         </section>
 
@@ -270,11 +278,12 @@ sudo usermod -aG docker appname</code></pre>
 
             <h3>3.7 Protected Services</h3>
             <div class="danger-card">
-              <p><strong>Protected services must not be stopped, restarted, removed, recreated, updated, disabled, or otherwise modified without explicit authorization from the developers.</strong></p>
-              <p>This includes the protected tunnel container and the live webhook deployment systemd service.</p>
+              <p>The <code>cloudflared</code> container and the webhook deployment systemd service are strictly protected services requested by the developers.</p>
             </div>
-            <p>Only the server administrator may configure the webhook deployment listener. Before configuring or using it, read the listener documentation at the installation path supplied by the administrator.</p>
-            <p>Do not run Docker or <code>systemctl</code> commands that could affect protected services. Any action that may interrupt, disable, or otherwise affect the live listener requires explicit authorization from the developers.</p>
+            <p>The webhook deployment listener is a live service. Only the server administrator may configure it, and it must be managed carefully. Before configuring or using it, read the listener documentation at:</p>
+            <pre class="code-block" data-language="text"><code>/home/admin/webhook-deployment-listener/README.md</code></pre>
+            <p>Administrators and other users must not stop, restart, remove, recreate, update, disable, or otherwise modify either protected service. Do not run Docker or <code>systemctl</code> commands that could affect them.</p>
+            <p>Only the server administrator may configure the webhook deployment listener. Any action that may interrupt, disable, or otherwise affect the live listener requires explicit authorization from the developers.</p>
 
             <h3 id="backup-before-changes">3.8 Backup Before Changes</h3>
             <p>Before updating, deploying, reconfiguring, restarting, rebuilding, or otherwise touching an application, service, database, Docker volume, or webhook deployment configuration, create and verify a current backup.</p>
@@ -382,12 +391,12 @@ docker compose ps</code></pre>
             </ul>
 
             <h3>4.7 Webhook Deployment Listener</h3>
-            <p>The webhook deployment listener can automate the deployment of applications or services from GitHub Actions.</p>
+            <p>The webhook deployment listener located at <code>/home/admin/webhook-deployment-listener</code> can automate the deployment of applications or services from GitHub Actions.</p>
             <p>Before configuring or using the listener:</p>
             <ol>
-              <li>Read the listener documentation at the path supplied by the server administrator.</li>
+              <li>Read <code>/home/admin/webhook-deployment-listener/README.md</code>.</li>
               <li>Confirm the target application, service, repository, and deployment configuration.</li>
-              <li>Confirm that the deployment does not affect protected tunnel or webhook services.</li>
+              <li>Confirm that the deployment does not affect the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
               <li>Keep webhook secrets, tokens, and other sensitive configuration outside the Git repository.</li>
               <li>Create and verify a current backup and confirm the rollback or restore procedure.</li>
               <li>Verify the deployment behavior before enabling it for production use.</li>
@@ -411,7 +420,7 @@ docker compose ps</code></pre>
               <li>Avoid broad destructive commands.</li>
               <li>Preserve active containers.</li>
               <li>Keep credentials outside the repository.</li>
-              <li>Never modify protected tunnel or webhook deployment services.</li>
+              <li>Never modify the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
             </ul>
             <p>Test the script before production use and require administrator approval for operations that may cause downtime or data changes.</p>
           </div>
@@ -460,7 +469,11 @@ docker compose ps</code></pre>
               <li>Data and service restoration.</li>
             </ul>
             <div class="empty-guidance">
-              <span class="empty-mark" aria-hidden="true">+</span>
+              <span class="empty-mark" aria-hidden="true">
+                <svg class="icon" focusable="false">
+                  <use href="assets/icons/lucide.svg#plus"></use>
+                </svg>
+              </span>
               <p>Use the approved backup procedure for the specific application or service. Do not begin a change until the backup and restore path have been verified.</p>
             </div>
           </div>
@@ -501,7 +514,7 @@ docker compose ps</code></pre>
                 <li>Review every proposed command before execution.</li>
                 <li>Do not allow destructive commands or automatic changes.</li>
                 <li>Never provide passwords, tokens, or other secrets.</li>
-                <li>Do not affect protected tunnel or webhook deployment services.</li>
+                <li>Do not affect the protected <code>cloudflared</code> container or webhook deployment systemd service.</li>
                 <li>Verify OpenCode's output against the server before taking action.</li>
                 <li>Obtain administrator approval before making changes.</li>
               </ul>
@@ -557,7 +570,12 @@ docker compose ps</code></pre>
           <strong>CebuTech Ginatilan Ubuntu Server Administration</strong>
           <span>Technical Handbook</span>
         </div>
-        <a href="#main-content">Back to top ↑</a>
+        <a href="#main-content">
+          Back to top
+          <svg class="icon icon-small" aria-hidden="true" focusable="false">
+            <use href="assets/icons/lucide.svg#arrow-up"></use>
+          </svg>
+        </a>
       </footer>
     </main>
   </div>
