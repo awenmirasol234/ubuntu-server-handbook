@@ -3,22 +3,48 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="CTU Ginatilan Ubuntu Server Administration Technical Handbook">
-  <title>CTU Ginatilan · Ubuntu Server Administration</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&family=Ubuntu+Mono:wght@400;700&family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
+  <meta name="description" content="CebuTech Ginatilan Ubuntu Server Administration Technical Handbook">
+  <title>CebuTech Ginatilan · Ubuntu Server Administration</title>
+  <script>
+    (function () {
+      var savedTheme = window.localStorage.getItem("ctu-handbook-theme");
+      if (savedTheme === "dark" || savedTheme === "light") {
+        document.documentElement.dataset.theme = savedTheme;
+        return;
+      }
+      if (window.matchMedia("(prefers-color-scheme: dark)").matches) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to handbook</a>
 
   <div class="site-shell">
-    <aside class="sidebar">
+      <header class="mobile-header">
+      <div class="mobile-brand">
+        <img class="brand-logo" src="assets/cebutech-ginatilan.webp" alt="CebuTech Ginatilan logo">
+        <span>Ubuntu Server handbook</span>
+      </div>
+      <button class="mobile-menu-toggle" type="button" data-menu-toggle aria-expanded="false" aria-controls="site-sidebar" aria-label="Open navigation">
+        <span class="hamburger-icon" aria-hidden="true">
+          <span></span>
+          <span></span>
+          <span></span>
+        </span>
+        <span class="sr-only" data-menu-label>Open navigation</span>
+      </button>
+    </header>
+
+    <div class="mobile-backdrop" data-mobile-backdrop></div>
+
+      <aside class="sidebar" id="site-sidebar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">CTU</div>
+        <img class="brand-logo" src="assets/cebutech-ginatilan.webp" alt="CebuTech Ginatilan logo">
         <div>
-          <p class="brand-kicker">CTU Ginatilan</p>
+          <p class="brand-kicker">CebuTech Ginatilan</p>
           <p class="brand-name">Ubuntu Server handbook</p>
         </div>
       </div>
@@ -40,9 +66,18 @@
         </ol>
       </nav>
 
-      <div class="sidebar-footer">
-        <p>Technical handbook</p>
-        <p>Prepared by <strong>AL DUANE MIRASOL</strong></p>
+      <div class="sidebar-bottom">
+        <div class="theme-toggle-row">
+          <button class="theme-toggle" type="button" data-theme-toggle aria-pressed="false" aria-label="Use dark theme">
+            <span class="theme-toggle-mark" aria-hidden="true"></span>
+            <span class="sr-only" data-theme-label>Dark theme</span>
+          </button>
+        </div>
+
+        <div class="sidebar-footer">
+          <p>Technical handbook</p>
+          <p>Prepared by <strong>Al Duane Mirasol</strong></p>
+        </div>
       </div>
     </aside>
 
@@ -54,7 +89,7 @@
           <span>Public-safe edition</span>
         </div>
         <div class="hero-content">
-          <p class="eyebrow">CTU Ginatilan</p>
+          <p class="eyebrow">CebuTech Ginatilan</p>
           <h1>Ubuntu Server Administration</h1>
           <p class="hero-intro">A practical operating reference for administrators managing the intranet, its applications, and its supporting services.</p>
         </div>
@@ -94,7 +129,7 @@
           <div class="chapter-marker">01</div>
           <div class="chapter-body">
             <h2>Purpose and Scope</h2>
-            <p class="lead">This handbook documents the administration, maintenance, security, and deployment procedures for the CTU Ginatilan Intranet, hosted on a private Ubuntu Server.</p>
+            <p class="lead">This handbook documents the administration, maintenance, security, and deployment procedures for the CebuTech Ginatilan Intranet, hosted on a private Ubuntu Server.</p>
             <p>It serves as a centralized technical reference for administrators responsible for managing the server, applications, services, and supporting infrastructure.</p>
             <div class="coverage">
               <p class="small-heading">This handbook covers</p>
@@ -505,9 +540,9 @@ docker compose ps</code></pre>
           <div class="chapter-marker">09</div>
           <div class="chapter-body">
             <h2>Reference and Operational Procedures</h2>
-            <p class="lead">This section contains additional technical references, configuration examples, command references, and operational procedures required for administering the CTU Ginatilan Ubuntu Server.</p>
+            <p class="lead">This section contains additional technical references, configuration examples, command references, and operational procedures required for administering the CebuTech Ginatilan Ubuntu Server.</p>
             <div class="closing-card">
-              <p class="closing-mark" aria-hidden="true">CTU</p>
+              <p class="closing-mark" aria-hidden="true">CebuTech</p>
               <div>
                 <p class="small-heading">A reliable handover</p>
                 <p>Read the relevant procedure completely before acting. Confirm the target, protect the data, verify the result, and document what changed.</p>
@@ -519,12 +554,13 @@ docker compose ps</code></pre>
 
       <footer class="site-footer">
         <div>
-          <strong>CTU Ginatilan Ubuntu Server Administration</strong>
+          <strong>CebuTech Ginatilan Ubuntu Server Administration</strong>
           <span>Technical Handbook</span>
         </div>
         <a href="#main-content">Back to top ↑</a>
       </footer>
     </main>
   </div>
+  <script src="script.js" defer></script>
 </body>
 </html>
