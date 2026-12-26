@@ -64,8 +64,9 @@ def main():
         fail("Code copy button styles are missing")
     if css.count("{") != css.count("}"):
         fail("Unbalanced CSS braces")
-    if "data-theme-toggle" not in index_path.read_text(encoding="utf-8"):
-        fail("Theme toggle markup is missing")
+    index = index_path.read_text(encoding="utf-8")
+    if "data-theme" in index or "ctu-handbook-theme" in script:
+        fail("Dark mode hooks remain")
 
     print("Handbook validation passed.")
 

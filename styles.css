@@ -40,33 +40,22 @@
 
 :root {
   --orange: #e95420;
-  --orange-dark: #c7461b;
-  --charcoal: #333333;
-  --muted: #666666;
+  --orange-dark: #b6431b;
+  --charcoal: #243647;
+  --muted: #5f6d78;
   --white: #ffffff;
   --surface: #ffffff;
-  --page: #f7f7f7;
-  --soft-grey: #eeeeee;
-  --soft-orange: #fff1eb;
-  --line: #d9d9d9;
-  --line-dark: #b8b8b8;
+  --page: #eef1f4;
+  --soft-grey: #f3f5f7;
+  --soft-orange: #fff3eb;
+  --line: #cfd7df;
+  --line-dark: #99a7b3;
+  --alert-line: #e7c4b5;
   --font-ui: "Poppins", sans-serif;
-  --font-doc: "Poppins", sans-serif;
+  --font-doc: Georgia, "Times New Roman", serif;
   --font-heading: "Poppins", sans-serif;
   --font-command: "Fira Code", monospace;
   --font-code: "Fira Code", monospace;
-}
-
-:root[data-theme="dark"] {
-  --orange-dark: #f07a4a;
-  --charcoal: #eeeeee;
-  --muted: #b8b8b8;
-  --surface: #292929;
-  --page: #1f1f1f;
-  --soft-grey: #303030;
-  --soft-orange: #3a241c;
-  --line: #484848;
-  --line-dark: #696969;
 }
 
 * {
@@ -83,7 +72,7 @@ body {
   background: var(--page);
   font-family: var(--font-doc);
   font-size: 16px;
-  line-height: 1.7;
+  line-height: 1.75;
 }
 
 a {
@@ -144,17 +133,17 @@ code {
   display: flex;
   flex-direction: column;
   height: 100vh;
-  padding: 28px 22px;
+  padding: 32px 24px;
   background: var(--surface);
-  border-right: 1px solid var(--line);
+  border-right: 3px solid var(--orange);
 }
 
 .brand {
   display: flex;
   align-items: center;
   gap: 11px;
-  padding-bottom: 25px;
-  border-bottom: 1px solid var(--line);
+  padding-bottom: 24px;
+  border-bottom: 2px solid var(--charcoal);
 }
 
 .brand-logo {
@@ -165,6 +154,7 @@ code {
   object-fit: cover;
   object-position: center;
   background: #f7e900;
+  border: 1px solid var(--line);
   border-radius: 50%;
 }
 
@@ -180,8 +170,7 @@ code {
   color: var(--orange-dark);
   font-size: 0.68rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.03em;
 }
 
 .brand-name {
@@ -201,8 +190,7 @@ code {
   color: var(--muted);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .contents-list {
@@ -218,7 +206,7 @@ code {
   grid-template-columns: 25px 1fr;
   gap: 7px;
   align-items: start;
-  padding: 9px 8px;
+  padding: 10px 8px;
   color: var(--charcoal);
   border-left: 3px solid transparent;
   font-family: var(--font-ui);
@@ -263,47 +251,11 @@ code {
   font-weight: 500;
 }
 
-.theme-toggle-row {
-  display: flex;
-  justify-content: flex-end;
-  margin-top: 0;
-  padding: 0;
-}
-
-.theme-toggle {
-  display: grid;
-  flex: 0 0 36px;
-  width: 36px;
-  height: 36px;
-  padding: 9px;
-  place-items: center;
-  color: var(--charcoal);
-  background: transparent;
-  border: 1px solid var(--line);
-  border-radius: 2px;
-  cursor: pointer;
-}
-
-.theme-toggle:hover {
-  color: var(--orange-dark);
-  border-color: var(--orange);
-}
-
-.theme-toggle:focus-visible {
-  outline: 3px solid var(--orange);
-  outline-offset: 3px;
-}
-
 .icon {
   display: block;
   width: 1em;
   height: 1em;
   flex: 0 0 auto;
-}
-
-.theme-toggle .icon {
-  width: 17px;
-  height: 17px;
 }
 
 .sr-only {
@@ -322,8 +274,9 @@ code {
 }
 
 .hero {
-  padding: 24px clamp(28px, 6vw, 88px) 32px;
+  padding: 36px clamp(28px, 6vw, 88px) 40px;
   background: var(--surface);
+  border-top: 8px solid var(--charcoal);
   border-bottom: 1px solid var(--line);
 }
 
@@ -346,7 +299,7 @@ code {
 
 .hero-content {
   max-width: 840px;
-  margin: 24px auto 0;
+  margin: 28px auto 0;
 }
 
 .eyebrow {
@@ -355,9 +308,8 @@ code {
   font-family: var(--font-ui);
   font-size: 0.72rem;
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.04em;
   line-height: 1.2;
-  text-transform: uppercase;
 }
 
 h1,
@@ -374,7 +326,7 @@ h1 {
   max-width: 760px;
   font-size: clamp(2.4rem, 4.5vw, 3.8rem);
   font-weight: 600;
-  letter-spacing: -0.065em;
+  letter-spacing: -0.045em;
 }
 
 .hero-intro {
@@ -404,7 +356,7 @@ h1 {
   color: var(--muted);
   background: var(--surface);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--orange);
+  border-left: 4px solid var(--orange);
 }
 
 .public-note p {
@@ -434,8 +386,8 @@ h1 {
   margin-top: 22px;
   padding: 20px 21px;
   background: var(--soft-orange);
-  border: 1px solid #efc7b9;
-  border-left: 3px solid var(--orange);
+  border: 1px solid var(--alert-line);
+  border-left: 4px solid var(--orange);
 }
 
 .gate-heading {
@@ -475,12 +427,12 @@ h1 {
   gap: 16px;
   margin-top: 16px;
   padding-top: 15px;
-  border-top: 1px solid #efc7b9;
+  border-top: 1px solid var(--alert-line);
 }
 
 .gate-item {
   padding-left: 13px;
-  border-left: 1px solid #e5aa96;
+  border-left: 1px solid var(--alert-line);
 }
 
 .gate-number {
@@ -497,10 +449,15 @@ h1 {
 }
 
 .handbook {
-  padding-top: 58px;
+  padding: 58px clamp(24px, 5vw, 64px) 0;
+  background: var(--surface);
+  border-top: 1px solid var(--line);
 }
 
 .chapter {
+  display: grid;
+  grid-template-columns: 58px minmax(0, 1fr);
+  gap: 20px;
   padding-bottom: 68px;
   scroll-margin-top: 24px;
 }
@@ -511,18 +468,19 @@ h1 {
 }
 
 .chapter-marker {
-  display: block;
-  margin-bottom: 10px;
+  margin-top: 5px;
+  padding-top: 8px;
   color: var(--orange);
   font-family: var(--font-command);
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
+  border-top: 2px solid var(--orange);
 }
 
 .chapter-body h2 {
   margin-bottom: 22px;
   font-size: clamp(2rem, 4vw, 3rem);
-  letter-spacing: -0.05em;
+  letter-spacing: -0.04em;
 }
 
 .chapter-body h3 {
@@ -575,8 +533,7 @@ h1 {
   font-family: var(--font-ui);
   font-size: 0.7rem;
   font-weight: 700;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 
 .feature-list,
@@ -607,7 +564,7 @@ h1 {
   color: var(--charcoal);
   background: var(--soft-grey);
   border: 1px solid var(--line);
-  border-left: 3px solid var(--orange);
+  border-left: 4px solid var(--charcoal);
   font-size: 0.88rem;
   line-height: 1.65;
 }
@@ -700,8 +657,9 @@ h1 {
 
 .rule-card {
   padding: 17px 19px;
-  background: var(--soft-orange);
-  border-left: 3px solid var(--orange);
+  background: var(--soft-grey);
+  border: 1px solid var(--line);
+  border-left: 4px solid var(--charcoal);
 }
 
 .rule-card p:last-child,
@@ -713,7 +671,7 @@ h1 {
   padding: 18px 20px;
   background: var(--surface);
   border: 1px solid var(--line);
-  border-top: 2px solid var(--orange);
+  border-top: 3px solid var(--charcoal);
 }
 
 .sub-callout h4 {
@@ -733,7 +691,8 @@ h1 {
 .warning-strip {
   padding: 16px 19px;
   background: var(--soft-orange);
-  border-left: 3px solid var(--orange);
+  border: 1px solid var(--alert-line);
+  border-left: 4px solid var(--orange);
 }
 
 .check-list {
@@ -767,7 +726,8 @@ h1 {
 .split-notes > div {
   padding: 17px 18px;
   background: var(--surface);
-  border-top: 2px solid var(--orange);
+  border: 1px solid var(--line);
+  border-top: 3px solid var(--charcoal);
 }
 
 .split-notes p:last-child {
@@ -813,6 +773,7 @@ h1 {
   padding: 21px;
   color: var(--white);
   background: var(--charcoal);
+  border-top: 4px solid var(--orange);
 }
 
 .closing-card .small-heading {
@@ -821,7 +782,7 @@ h1 {
 
 .closing-card p:last-child {
   margin-bottom: 0;
-  color: #eeeeee;
+  color: var(--white);
 }
 
 .site-footer {
@@ -985,6 +946,7 @@ h1 {
 
   .hero {
     padding: 18px 20px 28px;
+    border-top-width: 6px;
   }
 
   .hero-meta {
@@ -1020,10 +982,11 @@ h1 {
   }
 
   .handbook {
-    padding-top: 42px;
+    padding: 42px 17px 0;
   }
 
   .chapter {
+    display: block;
     padding-bottom: 52px;
   }
 
@@ -1033,6 +996,11 @@ h1 {
 
   .chapter-body h2 {
     font-size: 2rem;
+  }
+
+  .chapter-marker {
+    display: inline-block;
+    margin: 0 0 10px;
   }
 
   .chapter-body h3 {
@@ -1132,6 +1100,7 @@ h1 {
   .handbook {
     width: 100%;
     margin: 22px 0 0;
+    padding: 22px 0 0;
   }
 
   .change-gate {
