@@ -93,23 +93,6 @@ function applyTheme(theme, persist = false) {
 
 function setupThemeController() {
   applyTheme(getInitialTheme(), false);
-  if (!window.matchMedia) {
-    return;
-  }
-  const media = window.matchMedia("(prefers-color-scheme: dark)");
-  media.addEventListener("change", (event) => {
-    try {
-      if (window.localStorage.getItem(THEME_STORAGE_KEY)) {
-        return;
-      }
-    } catch {
-    }
-    if (event.matches) {
-      applyTheme("dark", false);
-    } else {
-      applyTheme("light", false);
-    }
-  });
 }
 
 function loadCollapsedCategories() {
