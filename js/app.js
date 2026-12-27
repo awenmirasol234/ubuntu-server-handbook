@@ -655,7 +655,7 @@ function renderCommandsPage() {
             <div class="runbook-block" data-command-template="${escapeHtml(block.code)}" data-command-lang="${escapeHtml(block.lang || "text")}">
               <h3 class="doc-heading">${escapeHtml(block.title)}</h3>
               ${noteHtml}
-              ${renderCodeBlock(resolved, block.lang, SITE_CONFIG.iconSprite)}
+              ${renderCodeBlock(resolved, block.lang, SITE_CONFIG.iconBasePath)}
             </div>
           `;
         })
@@ -690,7 +690,7 @@ function printFullHandbook() {
   const previousHtml = dom.docContent.innerHTML;
   const fullHtml = state.flatSections
     .map((section) =>
-      `<div class="print-topic">${renderTopic(section.rawTopic, section.docId, SITE_CONFIG.iconSprite, state.commandVars)}</div>`
+      `<div class="print-topic">${renderTopic(section.rawTopic, section.docId, SITE_CONFIG.iconBasePath, state.commandVars)}</div>`
     )
     .join("");
 
@@ -718,7 +718,7 @@ function renderSection(section, anchorId = "") {
     varsHtml = renderCommandVariablesBar();
   }
 
-  dom.docContent.innerHTML = `${varsHtml}${renderTopic(section.rawTopic, section.docId, SITE_CONFIG.iconSprite, state.commandVars)}`;
+  dom.docContent.innerHTML = `${varsHtml}${renderTopic(section.rawTopic, section.docId, SITE_CONFIG.iconBasePath, state.commandVars)}`;
   renderOnThisPage(section);
   renderPagination(section);
   setupScrollSpy(section);

@@ -8,7 +8,7 @@ export function buildStructuredDocument(rawData) {
 
   const sections = rawData.topics.map((topic) => {
     const fullTitle = `${topic.number}. ${topic.title}`;
-    const html = renderTopic(topic, rawData.id, SITE_CONFIG.iconSprite);
+    const html = renderTopic(topic, rawData.id, SITE_CONFIG.iconBasePath);
 
     const toc = topic.blocks
       .filter((block) => block.id && block.title)

@@ -113,7 +113,7 @@ export function applyCommandVariables(code, variables = {}) {
   return result;
 }
 
-export function renderCodeBlock(code, lang = "text", iconSprite = "./assets/icons/lucide.svg") {
+export function renderCodeBlock(code, lang = "text", iconBasePath = "./assets/icons") {
   const normalizedLang = String(lang || "text").trim().toLowerCase();
   const label = LANGUAGE_LABELS[normalizedLang] || normalizedLang || "text";
   const isTerminal = ["bash", "sh", "powershell"].includes(normalizedLang);
@@ -127,8 +127,8 @@ export function renderCodeBlock(code, lang = "text", iconSprite = "./assets/icon
     `  <div class="code-block__header">`,
     `    <span class="code-block__lang">${escapeHtml(label)}</span>`,
     `    <button type="button" class="code-copy-button" data-copy-code aria-label="Copy ${escapeHtml(label)} code">`,
-    `      <svg class="icon icon--copy" aria-hidden="true" focusable="false"><use href="${iconSprite}#copy"></use></svg>`,
-    `      <svg class="icon icon--check" aria-hidden="true" focusable="false"><use href="${iconSprite}#check"></use></svg>`,
+    `      <svg class="icon icon--copy" aria-hidden="true" focusable="false"><use href="${iconBasePath}/copy.svg#icon"></use></svg>`,
+    `      <svg class="icon icon--check" aria-hidden="true" focusable="false"><use href="${iconBasePath}/check.svg#icon"></use></svg>`,
     `      <span class="code-copy-button__label">Copy</span>`,
     `    </button>`,
     `  </div>`,
@@ -137,7 +137,7 @@ export function renderCodeBlock(code, lang = "text", iconSprite = "./assets/icon
   ].join("\n");
 }
 
-function renderBlock(block, docId, iconSprite, variables = {}) {
+function renderBlock(block, docId, iconBasePath, variables = {}) {
   let headingHtml = "";
   if (block.title) {
     headingHtml = renderHeading(block.id, block.title, 3);
@@ -170,7 +170,7 @@ function renderBlock(block, docId, iconSprite, variables = {}) {
       return [
         `<section id="${escapeHtml(block.id)}" class="runbook-block doc-heading">`,
         `  <div class="callout callout--${escapeHtml(variant)}" role="note">`,
-        `    <p class="callout__title"><svg class="icon" aria-hidden="true" focusable="false"><use href="${iconSprite}#${icon}"></use></svg><span>${escapeHtml(block.title)}</span></p>`,
+        `    <p class="callout__title"><svg class="icon" aria-hidden="true" focusable="false"><use href="${iconBasePath}/${icon}.svg#icon"></use></svg><span>${escapeHtml(block.title)}</span></p>`,
         `    <div class="callout__body">`,
         bodyTextHtml,
         listHtml,
@@ -188,7 +188,7 @@ function renderBlock(block, docId, iconSprite, variables = {}) {
         `<section class="runbook-block" data-command-template="${escapeHtml(block.code)}" data-command-lang="${escapeHtml(block.lang || "text")}">`,
         headingHtml,
         blockNoteHtml,
-        renderCodeBlock(resolvedCode, block.lang, iconSprite),
+        renderCodeBlock(resolvedCode, block.lang, iconBasePath),
         `</section>`,
       ].join("\n");
     }
@@ -218,7 +218,7 @@ function renderBlock(block, docId, iconSprite, variables = {}) {
         `<div class="related-links">${block.links
           .map(
             (link) =>
-              `<a class="related-chip" href="#/${encodeURIComponent(docId)}/${encodeURIComponent(link.topicId)}#${encodeURIComponent(link.blockId)}"><svg class="icon" aria-hidden="true" focusable="false"><use href="${iconSprite}#chevron-right"></use></svg><span>${escapeHtml(link.label)}</span></a>`
+              `<a class="related-chip" href="#/${encodeURIComponent(docId)}/${encodeURIComponent(link.topicId)}#${encodeURIComponent(link.blockId)}"><svg class="icon" aria-hidden="true" focusable="false"><use href="${iconBasePath}/chevron-right.svg#icon"></use></svg><span>${escapeHtml(link.label)}</span></a>`
           )
           .join("")}</div>`,
         `</section>`,
@@ -240,7 +240,7 @@ function renderBlock(block, docId, iconSprite, variables = {}) {
   }
 }
 
-export function renderTopic(topic, docId, iconSprite = "./assets/icons/lucide.svg", variables = {}) {
+export function renderTopic(topic, docId, iconBasePath = "./assets/icons", variables = {}) {
   const titleText = `${topic.number}. ${topic.title}`;
   let summaryHtml = "";
   if (topic.summary) {
@@ -253,7 +253,7 @@ export function renderTopic(topic, docId, iconSprite = "./assets/icons/lucide.sv
     `</header>`,
   ].join("\n");
 
-  const blocksHtml = topic.blocks.map((block) => renderBlock(block, docId, iconSprite, variables)).join("\n");
+  const blocksHtml = topic.blocks.map((block) => renderBlock(block, docId, iconBasePath, variables)).join("\n");
   return `${headerHtml}\n${blocksHtml}`;
 }
 

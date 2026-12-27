@@ -6,7 +6,7 @@ export const SITE_CONFIG = {
   brandLabel: "CTU Ginatilan",
   logoPath: "./assets/cebutech-ginatilan.webp",
   logoAlt: "CTU Ginatilan emblem",
-  iconSprite: "./assets/icons/lucide.svg",
+  iconBasePath: "./assets/icons",
   storageKey: "ctu-handbook-nav-state-v1",
   defaultDocId: "handbook",
   overviewRoute: "overview",
@@ -27,5 +27,5 @@ export const DOCS_MANIFEST = [
 ];
 
 export function renderIcon(name, className = "icon") {
-  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="${SITE_CONFIG.iconSprite}#${name}"></use></svg>`;
+  return `<svg class="${className}" aria-hidden="true" focusable="false"><use href="${SITE_CONFIG.iconBasePath}/${name}.svg#icon"></use></svg>`;
 }
