@@ -17,15 +17,6 @@ Open `http://127.0.0.1:8000` (override host/port with `HOST` and `PORT` environm
 - **Edit content:** Update [js/handbook-data.js](js/handbook-data.js) (and keep [handbook.md](handbook.md) in sync as the source document). Reload the browser to see changes—no build step is required.
 - **Add another documentation module:** Export a structured document object from a new module in `js/` and register it in `DOCS_MANIFEST` inside [js/docs-config.js](js/docs-config.js).
 
-## Validate
-
-Run the syntax check and JavaScript unit tests:
-
-```powershell
-node --check server.js; Get-ChildItem js\*.js | ForEach-Object { node --check $_.FullName }
-node --test
-```
-
 ## Security
 
 This handbook contains internal server addresses, service names, and filesystem paths. Keep it on a private intranet or behind an authenticated reverse proxy. Static files do not provide access control by themselves.
