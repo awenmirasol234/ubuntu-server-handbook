@@ -16,6 +16,7 @@ import {
 import { buildSearchIndex, searchHandbook } from "./search.js";
 
 const COMMAND_VARS_KEY = "ctu-handbook-cmd-vars-v1";
+const THEME_STORAGE_KEY = "ctu-handbook-theme-v1";
 
 const state = {
   documents: [],
@@ -53,6 +54,63 @@ const dom = {
   backToTop: document.getElementById("back-to-top"),
   announcer: document.getElementById("sr-announcer"),
 };
+
+function getInitialTheme() {
+  if (document.documentElement.dataset.theme === "dark") {
+    return "dark";
+  }
+  return "light";
+}
+
+function applyTheme(theme, persist = false) {
+  let nextTheme = "light";
+  if (theme === "dark") {
+    nextTheme = "dark";
+  }
+  document.documentElement.dataset.theme = nextTheme;
+  const isDark = nextTheme === "dark";
+  let label = "Switch to dark mode";
+  let textLabel = "Dark mode";
+  if (isDark) {
+    label = "Switch to light mode";
+    textLabel = "Light mode";
+  }
+  for (const button of document.querySelectorAll("[data-theme-toggle]")) {
+    button.setAttribute("aria-pressed", String(isDark));
+    button.setAttribute("aria-label", label);
+    const labelSpan = button.querySelector(".theme-toggle__label");
+    if (labelSpan) {
+      labelSpan.textContent = textLabel;
+    }
+  }
+  if (persist) {
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, nextTheme);
+    } catch {
+    }
+  }
+}
+
+function setupThemeController() {
+  applyTheme(getInitialTheme(), false);
+  if (!window.matchMedia) {
+    return;
+  }
+  const media = window.matchMedia("(prefers-color-scheme: dark)");
+  media.addEventListener("change", (event) => {
+    try {
+      if (window.localStorage.getItem(THEME_STORAGE_KEY)) {
+        return;
+      }
+    } catch {
+    }
+    if (event.matches) {
+      applyTheme("dark", false);
+    } else {
+      applyTheme("light", false);
+    }
+  });
+}
 
 function loadCollapsedCategories() {
   try {
@@ -967,6 +1025,17 @@ function bindEvents() {
       return;
     }
 
+    const themeBtn = event.target.closest("[data-theme-toggle]");
+    if (themeBtn) {
+      let nextTheme = "dark";
+      if (document.documentElement.dataset.theme === "dark") {
+        nextTheme = "light";
+      }
+      applyTheme(nextTheme, true);
+      announce(`Switched to ${nextTheme} mode`);
+      return;
+    }
+
     const printBtn = event.target.closest("[data-print-handbook]");
     if (printBtn) {
       printFullHandbook();
@@ -1063,6 +1132,7 @@ function bindEvents() {
 }
 
 async function init() {
+  setupThemeController();
   bindEvents();
 
   try {

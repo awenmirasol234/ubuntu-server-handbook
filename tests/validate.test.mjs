@@ -65,11 +65,12 @@ test("index.html local assets and Lucide sprite symbols resolve", () => {
   }
 });
 
-test("CSS braces are balanced and no external CDN hosts are referenced", () => {
+test("CSS braces are balanced, dark theme tokens exist, and no external CDN hosts are referenced", () => {
   const css = fs.readFileSync(path.join(rootDir, "css/styles.css"), "utf-8");
   const openCount = (css.match(/\{/g) || []).length;
   const closeCount = (css.match(/\}/g) || []).length;
   assert.equal(openCount, closeCount, "Unbalanced CSS braces in css/styles.css");
+  assert.ok(css.includes('[data-theme="dark"]'), "Dark theme token block is missing");
 
   const sourceFiles = [
     "index.html",
